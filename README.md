@@ -1,13 +1,25 @@
 # sarif-kt
 
-A small JVM producer for SARIF 2.1.0, using the existing
+A small Kotlin Multiplatform producer for SARIF 2.1.0, using the existing
 [sarif4k](https://github.com/detekt/sarif4k) format bindings. The core has no gvy,
 Groovy, CodeNarc, or LSP dependency.
+
+## Targets
+
+Matches the Kotlin Multiplatform target matrix published by `sarif4k:0.8.0`:
+
+- `jvm` (Java 17)
+- `macosArm64`
+- `linuxX64`
+- `linuxArm64`
+- `mingwX64`
+
+## Usage
 
 ```kotlin
 val report = SarifProducer.build(
     tool = ToolComponent(name = "my-linter"),
-    sourceRoot = URI("file:///checkout/"),
+    sourceRoot = "file:///checkout/",
     findings = listOf(Finding(
         ruleId = "unused",
         path = "src/main.kt",
@@ -17,6 +29,9 @@ val report = SarifProducer.build(
 )
 val json = SarifSerializer.toJson(report)
 ```
+
+On the JVM, a convenience overload `SarifProducer.build(tool, URI("file:///checkout/"), findings)`
+is also available in `engineer.alberto.sarif`.
 
 Import the producer from `engineer.alberto.sarif` and models/serializer from
 `io.github.detekt.sarif4k`. Regions use one-based lines, UTF-16 columns and
@@ -34,11 +49,20 @@ reports, upload results, or select a CI findings threshold.
 JDK 17 or later:
 
 ```sh
-./gradlew build
+./gradlew jvmTest
+./gradlew check
 ./gradlew publishToMavenLocal
 ```
 
-Local Maven coordinates: `engineer.alberto:sarif-kt:0.1.0-SNAPSHOT`.
+To verify all configured native targets locally without Xcode (e.g., on macOS
+with Command Line Tools only):
+
+```sh
+./gradlew jvmTest compileKotlinMacosArm64 compileTestKotlinMacosArm64 linkDebugTestLinuxX64 linkDebugTestLinuxArm64 linkDebugTestMingwX64
+```
+
+Local Maven coordinates: `engineer.alberto:sarif-kt:0.1.0-SNAPSHOT` (with
+per-target KMP artifacts published via `maven-publish`).
 Maven Central publication is not configured. The Gradle wrapper distribution is
 pinned to 9.2.1 with its SHA-256 checksum.
 
